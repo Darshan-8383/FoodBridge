@@ -1,0 +1,150 @@
+# 🌱 FoodBridge — Community Food Bank Network
+
+A full-stack web application connecting surplus food donors with communities in need, featuring a real SQLite database, secure authentication, and role-based dashboards.
+
+---
+
+## 🚀 Quick Start
+
+```bash
+# 1. Make sure Python 3.8+ and Flask are installed
+pip install flask
+
+# 2. Run the app
+python3 start.py
+
+# 3. Open your browser
+open http://localhost:5000
+```
+
+---
+
+## 🔐 Demo Credentials
+
+| Role     | Email                        | Password   |
+|----------|------------------------------|------------|
+| Admin    | admin@foodbridge.org         | Admin@123  |
+| Staff    | divya@foodbridge.org         | Staff@123  |
+| Donor    | freshmart@store.com          | Donor@123  |
+| Donor    | ramesh@bigbasket.com         | Donor@123  |
+| Donor    | donate@hotelleela.com        | Donor@123  |
+| NGO      | nisha@robinhoodarmy.com      | Ngo@123    |
+| NGO      | pickup@akshayapatra.org      | Ngo@123    |
+| NGO      | blr@feedingindia.org         | Ngo@123    |
+
+> Register new accounts at any time from the Register tab on the login page.
+
+---
+
+## 👥 User Roles
+
+### 🔑 Admin
+- Full system overview dashboard
+- Manage all inventory, donations, food banks, staff, NGOs
+- View expiry alerts and trigger NGO notifications
+- Analytics & reports
+
+### 🧑‍💼 Staff
+- Dashboard for their assigned food bank
+- Manage inventory and schedule pickups
+- View expiry alerts
+
+### 🎁 Donor (Individual / Business)
+- Register new food donations with full details
+- Track pickup status of their donations
+- View donation history
+
+### 🤝 NGO Receiver
+- Browse all available food items by category, location, expiry
+- Schedule pickups with date/time/vehicle
+- Confirm completed pickups
+- View scheduled and completed pickup history
+
+---
+
+## 🗄️ Database Schema
+
+The SQLite database (`instance/foodbridge.db`) contains:
+
+| Table          | Description                              |
+|----------------|------------------------------------------|
+| `users`        | All accounts with hashed passwords (PBKDF2-SHA256) |
+| `food_banks`   | 5 Bengaluru food banks with locations    |
+| `donations`    | All food donations with full metadata    |
+| `ngos`         | NGO partner organisations                |
+| `staff_members`| Staff assignments per food bank          |
+| `pickup_logs`  | Full audit trail of all pickups          |
+
+### Authentication
+- **PBKDF2-SHA256** password hashing with random salt (260,000 iterations)
+- **Secure session tokens** (cryptographically random, 32-byte URL-safe)
+- **24-hour token expiry** with server-side revocation on logout
+- **Role-based access control** on every API endpoint
+
+---
+
+## 🌐 REST API Endpoints
+
+### Auth
+| Method | Path                  | Description              |
+|--------|-----------------------|--------------------------|
+| POST   | /api/auth/register    | Register new account     |
+| POST   | /api/auth/login       | Sign in, get token       |
+| POST   | /api/auth/logout      | Revoke session token     |
+| GET    | /api/auth/me          | Get current user profile |
+
+### Donations
+| Method | Path                     | Roles Allowed              |
+|--------|--------------------------|----------------------------|
+| GET    | /api/donations           | All (donors see only theirs) |
+| POST   | /api/donations           | admin, staff, donor        |
+| GET    | /api/donations/:id       | All                        |
+| PUT    | /api/donations/:id       | admin, staff               |
+| DELETE | /api/donations/:id       | admin                      |
+
+### Pickups
+| Method | Path                         | Description               |
+|--------|------------------------------|---------------------------|
+| POST   | /api/pickups/schedule        | Reserve a donation        |
+| POST   | /api/pickups/confirm/:id     | Mark pickup as completed  |
+| GET    | /api/pickups                 | Get my pickup history     |
+
+### Other
+| Method | Path             | Description            |
+|--------|------------------|------------------------|
+| GET    | /api/banks       | List all food banks    |
+| GET    | /api/ngos        | List NGO partners      |
+| GET    | /api/staff       | List staff members     |
+| GET    | /api/alerts      | Items expiring ≤7 days |
+| GET    | /api/analytics   | Stats and charts data  |
+| GET    | /api/dashboard   | Role-specific stats    |
+
+---
+
+## 📂 Project Structure
+
+```
+foodbridge/
+├── app.py          # Flask backend + SQLite DB + REST API
+├── index.html      # Frontend (single-page app)
+├── start.py        # Quick start script
+├── README.md       # This file
+└── instance/
+    └── foodbridge.db   # SQLite database (auto-created)
+```
+
+---
+
+## ✨ Key Features
+
+- ✅ **Real SQLite database** — all data persists across restarts
+- ✅ **Secure authentication** — PBKDF2 hashed passwords, session tokens
+- ✅ **4 role types** — Admin, Staff, Donor, NGO Receiver
+- ✅ **Expiry alert system** — real-time alerts for items expiring ≤7 days
+- ✅ **Pickup workflow** — available → reserved → picked up with full audit log
+- ✅ **Location-based browsing** — filter by area, category, expiry urgency
+- ✅ **5 Bengaluru food banks** with capacity tracking
+- ✅ **14 pre-seeded accounts** and 12 realistic donations
+- ✅ **NGO verification** — admin can verify/approve NGO partners
+- ✅ **CSV export** of full inventory
+- ✅ **Analytics dashboard** — charts, recovery rate, top donors
